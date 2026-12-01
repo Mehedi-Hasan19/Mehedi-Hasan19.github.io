@@ -131,10 +131,11 @@ nav button.on{color:var(--tx)}
 @keyframes liftIn{from{opacity:0;transform:translate3d(0,16px,0)}}
 .view.enter header{animation:dropIn 260ms var(--out) both}
 .view.enter nav,.view.enter .fab{animation:liftIn 280ms var(--out) 60ms both}
-#auth{display:flex;overflow-y:auto;padding:calc(var(--sat) + 20px) 18px calc(var(--sab) + 20px)}
-.acard{margin:auto;width:100%;max-width:400px;perspective:1400px;-webkit-perspective:1400px}
+#auth{display:flex;align-items:center;justify-content:center;height:100vh;height:100dvh;overflow:hidden;overflow:clip;padding:12px 16px}
+.acard{width:100%;max-width:400px}
+.afit{perspective:1200px;-webkit-perspective:1200px;transform:translate3d(0,var(--ay,0px),0) scale(var(--as,1));transform-origin:50% 50%}
 .enter .acard{animation:rise 280ms var(--out) both}
-.flipper{position:relative;display:grid;min-height:var(--fh,0px);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform;transition:transform 450ms cubic-bezier(.22,1,.36,1)}
+.flipper{position:relative;display:grid;min-height:var(--fh,0px);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform;transition:transform 750ms cubic-bezier(.65,0,.35,1)}
 .flipper.flip{transform:rotateY(180deg)}
 .face{grid-area:1/1;align-self:center;position:relative;padding:26px 22px;border-radius:26px;background:var(--gl);border:1px solid var(--gb);box-shadow:inset 0 1px 0 var(--hi),0 6px 18px var(--sh);backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translate3d(0,0,0)}
 .face.back{transform:rotateY(180deg)}
@@ -243,6 +244,19 @@ html.kb nav,html.kb .fab{visibility:hidden}
 .dchip{padding:11px 0;border-radius:14px;font-weight:800;font-size:12.5px;background:var(--in);border:1px solid var(--gb);color:var(--mu);transition:transform .25s var(--out),background-color .15s,color .15s}
 .dchip.on{background:var(--pri);color:var(--prit);border-color:transparent}
 .dchip:active{transform:scale(.9)}
+/* auth screen: compact, always fits one screen */
+.face{padding:18px 20px 16px;border-radius:24px}
+.face .logo.img{width:58px;height:58px;border-radius:16px;margin:0 auto 10px;box-shadow:0 8px 22px var(--sh)}
+.face .ain{padding-top:10px}
+.face h2{font-size:22px}
+.face .mu{margin:2px 0 8px;line-height:1.35}
+.face .fine{margin:10px 0 0;font-size:11.5px}
+.face .hint{margin:4px 2px 0;font-size:11.5px;text-align:left}
+.face .lb{margin:9px 0 4px;font-size:12px}
+.face input.fi{padding-top:10px;padding-bottom:10px}
+.face .msg{min-height:14px;margin-top:2px;font-size:12px;line-height:14px}
+.face .fp{margin-top:0}.face .link2{padding:3px 2px}
+.face .sbtn{padding:13px;margin-top:6px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -251,6 +265,7 @@ html.kb nav,html.kb .fab{visibility:hidden}
 <div id="toasts"></div>
 <section class="view" id="auth">
  <div class="acard" id="aCard">
+  <div class="afit" id="aFit">
   <div class="flipper" id="aFlip">
    <div class="face front" id="fFront">
     <div class="logo img"><img data-ico alt="SAVEO"></div>
@@ -264,6 +279,7 @@ html.kb nav,html.kb .fab{visibility:hidden}
     <div class="abody" id="aBody2"></div>
     <p class="mu fine">Your account is saved on this device only.</p>
    </div>
+  </div>
   </div>
  </div>
 </section>
@@ -933,19 +949,29 @@ function mountForm(m){
   const host=$(m==='login'?'#aBody':'#aBody2');let inn=$('#aIn');
   if(!inn){inn=document.createElement('div');inn.id='aIn';inn.className='ain'}
   if(inn.parentNode!==host)host.appendChild(inn);
-  inn.innerHTML=authHtml(m);inn.dataset.m=m;inn.classList.remove('off','pre');return inn;
+  inn.innerHTML=authHtml(m);inn.dataset.m=m;inn.classList.remove('off','pre');fitAuth();return inn;
 }
 /* the card is as tall as its tallest face, so flipping never moves the layout */
 function measureFaces(){
   const f=$('#fFront');if(!f||!f.offsetWidth)return;let mx=0;
-  for(const m of ['login','signup','forgot']){
+  for(const m of ['login','signup']){
     const t=f.cloneNode(true);t.removeAttribute('id');t.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
     t.style.cssText='position:absolute;left:-9999px;top:0;width:'+f.offsetWidth+'px;visibility:hidden;pointer-events:none';
     t.querySelector('.abody').innerHTML='<div class="ain">'+authHtml(m)+'</div>';
     document.body.appendChild(t);mx=Math.max(mx,t.offsetHeight);t.remove();
   }
-  $('#aFlip').style.setProperty('--fh',Math.ceil(mx)+'px');
+  $('#aFlip').style.setProperty('--fh',Math.ceil(mx)+'px');fitAuth();
 }
+/* keeps the whole card on screen: never scrolls, shrinks a little only if the phone is really short or the keyboard is open */
+function fitAuth(){
+  const fl=$('#aFlip'),fit=$('#aFit');if(!fl||!fit)return;
+  const vv=window.visualViewport,ih=window.innerHeight,vh=vv?Math.min(vv.height,ih):ih,kb=vv?Math.max(0,ih-vv.height-vv.offsetTop):0;
+  const need=fl.offsetHeight||1,sc=Math.min(1,Math.max(.6,(vh-24)/need));
+  fit.style.setProperty('--as',sc.toFixed(3));fit.style.setProperty('--ay',(-kb/2)+'px');
+}
+let fitT=0;const fitSoon=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fitAuth)};
+window.addEventListener('resize',fitSoon,{passive:true});
+if(window.visualViewport){visualViewport.addEventListener('resize',fitSoon,{passive:true});visualViewport.addEventListener('scroll',fitSoon,{passive:true})}
 function setMode(m,instant){
   const fl=$('#aFlip'),inn0=$('#aIn'),cur=inn0&&inn0.dataset.m;
   if(!instant&&cur===m)return;
@@ -970,7 +996,7 @@ function setMode(m,instant){
   inn0.parentNode.replaceChild(ghost,inn0);
   mountForm(m);if(keep)$('#aMail').value=keep;
   fl.classList.toggle('flip',toBack);faces();
-  flT=setTimeout(()=>ghost.remove(),540);
+  flT=setTimeout(()=>{ghost.remove();fitAuth()},820);
 }
 function resetAuthForm(){const e=$('#aMail');if(e)e.value='';setBusy(false);setMode('login',true)}
 async function submitAuth(e){
