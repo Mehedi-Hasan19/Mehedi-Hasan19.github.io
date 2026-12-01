@@ -7,7 +7,7 @@
    Every installed app then downloads the new files, deletes the old cache
    and reloads itself on the next safe moment.
    ================================================================ */
-const CACHE_NAME = 'saveo-cache-v2';          // <-- bump this on every update
+const CACHE_NAME = 'saveo-cache-v3';          // <-- bump this on every update
 const CACHE_PREFIX = 'saveo-cache-';          // only caches with this prefix are ever deleted
 
 /* Must download successfully or the install fails (so a broken upload never replaces a working app). */
