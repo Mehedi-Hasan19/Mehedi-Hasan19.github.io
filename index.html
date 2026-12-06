@@ -612,11 +612,24 @@ const LN=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugin
 const isNative=()=>{const c=window.Capacitor;return !!(c&&LN()&&(c.isNativePlatform?c.isNativePlatform():(c.getPlatform?c.getPlatform()!=='web':false)))};
 async function nPerm(ask){try{let r=await LN().checkPermissions();if(r.display!=='granted'&&ask)r=await LN().requestPermissions();return r.display==='granted'}catch(e){return false}}
 async function nChannel(){try{await LN().createChannel({id:'saveo',name:'SAVEO reminders',description:'Daily savings and expense reminders',importance:5,visibility:1,vibration:true})}catch(e){}}
+/* Notification badge (status bar): white "S" on a TRANSPARENT background, drawn once with a canvas.
+   Android only uses the alpha channel of the badge, so a solid app icon would show as a white square. */
+let _badge=null;
+function badgeURL(){
+  if(_badge)return _badge;
+  try{
+    const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
+    x.clearRect(0,0,96,96);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
+    x.font='800 78px "Segoe UI",Roboto,Arial,sans-serif';x.fillText('S',48,52);
+    _badge=c.toDataURL('image/png');
+  }catch(e){_badge='badge-96.png'}
+  return _badge;
+}
 async function pushNow(title,body){
   if(isNative()){try{if(!(await nPerm(true)))return;await nChannel();await LN().schedule({notifications:[{id:90000000+Math.floor(Math.random()*9e6),title,body,channelId:'saveo',schedule:{at:new Date(Date.now()+800),allowWhileIdle:true}}]})}catch(e){}return}
   if('Notification' in window&&Notification.permission==='granted'){
-    try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r&&r.showNotification){await r.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:'saveo',renotify:true});return}}catch(e){}
-    try{new Notification(title,{body})}catch(e){}
+    try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r&&r.showNotification){await r.showNotification(title,{body,icon:'icon-maskable-192.png',badge:badgeURL(),tag:'saveo',renotify:true});return}}catch(e){}
+    try{new Notification(title,{body,icon:'icon-maskable-192.png',badge:badgeURL()})}catch(e){}
   }
 }
 let schBusy=false,schAgain=false;
