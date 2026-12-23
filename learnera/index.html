@@ -82,7 +82,7 @@ btn.addEventListener('click',async()=>{
   let b64='';
   for(let i=1;i<=PARTS;i++){
    status.textContent='Downloading… part '+i+' / '+PARTS;
-   const r=await fetch('apk/part'+i+'.txt?v=2');
+   const r=await fetch('apk/part'+i+'.txt?v=3');
    if(!r.ok)throw new Error('part '+i+' failed');
    b64+=await r.text();
    fill.style.width=Math.round(i/PARTS*100)+'%';
