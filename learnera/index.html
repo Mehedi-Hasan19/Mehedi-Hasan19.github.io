@@ -56,7 +56,7 @@ footer{text-align:center;color:var(--mu);font-size:14px;margin-top:34px;font-wei
 <p class="sub">Daily routine &amp; study-hours target, week/month plan, exam countdown, reminders — and lock Facebook, Instagram, TikTok until your target is done. English / বাংলা.</p>
 <button class="btn" id="dl">⬇&nbsp; Download Learnera APK</button>
 <div class="bar" id="bar"><i id="fill"></i></div>
-<p class="meta" id="status">Free for everyone · Android · v1.1.1 · 18 MB · No sign-up needed</p>
+<p class="meta" id="status">Free for everyone · Android · v1.2.0 · 18 MB · No sign-up needed</p>
 </section>
 <section class="grid">
 <div class="card"><div class="ic">🎯</div><h3>Daily target</h3><p>Set your study hours, log what you studied, and see exactly how much is left today.</p></div>
@@ -82,7 +82,7 @@ btn.addEventListener('click',async()=>{
   let b64='';
   for(let i=1;i<=PARTS;i++){
    status.textContent='Downloading… part '+i+' / '+PARTS;
-   const r=await fetch('apk/part'+i+'.txt?v=5');
+   const r=await fetch('apk/part'+i+'.txt?v=6');
    if(!r.ok)throw new Error('part '+i+' failed');
    b64+=await r.text();
    fill.style.width=Math.round(i/PARTS*100)+'%';
