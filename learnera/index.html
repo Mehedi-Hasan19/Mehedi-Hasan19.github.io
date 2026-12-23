@@ -56,7 +56,7 @@ footer{text-align:center;color:var(--mu);font-size:14px;margin-top:34px;font-wei
 <p class="sub">Daily routine &amp; study-hours target, week/month plan, exam countdown, reminders — and lock Facebook, Instagram, TikTok until your target is done. English / বাংলা.</p>
 <button class="btn" id="dl">⬇&nbsp; Download Learnera APK</button>
 <div class="bar" id="bar"><i id="fill"></i></div>
-<p class="meta" id="status">Free for everyone · Android · v1.3.1 · 18 MB · No sign-up needed</p>
+<p class="meta" id="status">Free for everyone · Android · v1.3.2 · 18 MB · No sign-up needed</p>
 </section>
 <section class="grid">
 <div class="card"><div class="ic">🎯</div><h3>Daily target</h3><p>Set your study hours, log what you studied, and see exactly how much is left today.</p></div>
@@ -76,12 +76,12 @@ footer{text-align:center;color:var(--mu);font-size:14px;margin-top:34px;font-wei
 </div>
 <script>
 const PARTS=17,btn=document.getElementById('dl'),bar=document.getElementById('bar'),fill=document.getElementById('fill'),status=document.getElementById('status');
-const EXPECTED_SHA256='20d1b46a2839c064bb5e24e79756b857cd7c9c94ab52951bbd002ff4a18a2994';
+const EXPECTED_SHA256='149b4e1ed0bf3719e73c8f093a47d7c29fe38961f5c0bd3af166b05ff447fd5a';
 async function downloadOnce(){
  let b64='';
  for(let i=1;i<=PARTS;i++){
   status.textContent='Downloading\u2026 part '+i+' / '+PARTS;
-  const r=await fetch('apk/1.3.1/part'+i+'.txt',{cache:'no-store'});
+  const r=await fetch('apk/1.3.2/part'+i+'.txt',{cache:'no-store'});
   if(!r.ok)throw new Error('part '+i+' failed');
   b64+=(await r.text()).trim();
   fill.style.width=Math.round(i/PARTS*100)+'%';
